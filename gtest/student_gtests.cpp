@@ -24,3 +24,7 @@ TEST(SetListTests, InsertedValuesAreFound) {
 }
 
 // ADD YOUR TESTS HERE:
+TEST(SetListTests, EmptySetBeginEqualsEnd) {
+    SetList<int> s;
+    EXPECT_EQ(s.begin(), s.end());
+}
