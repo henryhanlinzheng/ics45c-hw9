@@ -9,6 +9,9 @@
 // --------------------------------------------------------------------------------------- //
 
 #include <gtest/gtest.h>
+#include <algorithm>
+#include <string>
+#include <vector>
 
 #include "set_list.hpp"
 
@@ -59,4 +62,39 @@ TEST(SetListTests, RangeConstructorKeepsEveryElement) {
     EXPECT_EQ(std::ranges::distance(s), 5);
     EXPECT_TRUE(s.contains(0));
     EXPECT_TRUE(s.contains(4));
+}
+
+TEST(SetListTests, IterationVisitsEachValueOnce) {
+    SetList<int> s;
+    s.insert(3);
+    s.insert(1);
+    s.insert(2);
+    s.insert(1);
+    std::vector<int> seen(s.begin(), s.end());
+    std::ranges::sort(seen);
+    EXPECT_EQ(seen, (std::vector<int>{1, 2, 3}));
+}
+
+TEST(SetListTests, PostIncrementReturnsOldPosition) {
+    SetList<int> s;
+    s.insert(1);
+    s.insert(2);
+    auto it = s.begin();
+    auto old = it++;
+    EXPECT_EQ(old, s.begin());
+    ASSERT_NE(it, s.end());
+    EXPECT_NE(it, old);
+    EXPECT_EQ(++it, s.end());
+}
+
+TEST(SetListTests, StringSet) {
+    SetList<std::string> s;
+    s.insert("the");
+    s.insert("and");
+    s.insert("the");
+    EXPECT_TRUE(s.contains("the"));
+    EXPECT_TRUE(s.contains("and"));
+    EXPECT_FALSE(s.contains("The"));
+    EXPECT_EQ(std::ranges::distance(s), 2);
+    EXPECT_EQ(*s.begin(), "and");
 }
