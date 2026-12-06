@@ -76,7 +76,13 @@ public:
 
     // returns a reference to the value for key, inserting a
     // value-initialized value in sorted position if the key is not here yet
-    Value& operator[](const Key& key);
+    Value& operator[](const Key& key) {
+        auto it = std::ranges::lower_bound(data, key, {}, &std::pair<Key, Value>::first);
+        if (it == data.end() || key < it->first) {
+            it = data.insert(it, {key, Value{}});
+        }
+        return it->second;
+    }
 
 private:
     std::vector<std::pair<Key, Value>> data;
