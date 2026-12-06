@@ -30,14 +30,18 @@ string to_lowercase(const string& str) {
 }
 
 SetList<string> load_stopwords(istream& stopwords) {
-    return SetList<string>{views::istream<string>(stopwords) | views::transform(to_lowercase)};
+    ranges::subrange words{istream_iterator<string>{stopwords}, istream_iterator<string>{}};
+    return SetList<string>{words | views::transform(to_lowercase)};
 }
 
 MapArray<string, int> count_words(istream& document, SetList<string>& stopwords) {
     MapArray<string, int> word_counts;
-    ranges::for_each(views::istream<string>(document) | views::transform(to_lowercase) |
-                         views::filter([&](const string& word) { return !stopwords.contains(word); }),
-                     [&](const string& word) { ++word_counts[word]; });
+    ranges::subrange words{istream_iterator<string>{document}, istream_iterator<string>{}};
+    ranges::for_each(words | views::transform(to_lowercase), [&](const string& word) {
+        if (!stopwords.contains(word)) {
+            ++word_counts[word];
+        }
+    });
     return word_counts;
 }
 

@@ -98,3 +98,22 @@ TEST(SetListTests, StringSet) {
     EXPECT_EQ(std::ranges::distance(s), 2);
     EXPECT_EQ(*s.begin(), "and");
 }
+
+TEST(SetListTests, RangeConstructorSkipsDuplicates) {
+    std::vector<int> values{5, 3, 5, 3, 5};
+    SetList<int> s{values};
+    EXPECT_EQ(std::ranges::distance(s), 2);
+    EXPECT_TRUE(s.contains(5));
+    EXPECT_TRUE(s.contains(3));
+}
+
+TEST(SetListTests, ArrowReachesElementMembers) {
+    SetList<std::string> s;
+    s.insert("longer");
+    s.insert("ab");
+    auto it = s.begin();
+    EXPECT_EQ(it->size(), 2u);
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(it->size(), 6u);
+}
