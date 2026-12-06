@@ -54,17 +54,29 @@ public:
 
     // construct from any input range, inserting each element
     template <std::ranges::input_range Rng>
-    explicit SetList(Rng&& rng);
+    explicit SetList(Rng&& rng) {
+        for (auto&& x : rng) {
+            insert(x);
+        }
+    }
 
     ListIterator begin() { return ListIterator{head}; }
     ListIterator end() { return ListIterator{}; }
 
     // true iff value is in this SetList
-    bool contains(const T& value);
+    bool contains(const T& value) {
+        return std::ranges::find(*this, value) != end();
+    }
 
     // inserts value at the front if it is not already here;
     // returns an iterator to the value
-    ListIterator insert(T value);
+    ListIterator insert(T value) {
+        if (auto it = std::ranges::find(*this, value); it != end()) {
+            return it;
+        }
+        head = std::make_shared<ListNode>(ListNode{std::move(value), std::move(head)});
+        return begin();
+    }
 
 private:
     std::shared_ptr<ListNode> head = nullptr;
